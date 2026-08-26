@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Movie Tracker</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="logo">
+        🎬 Movie Tracker
+    </div>
+
+    <div class="user-menu">
+        <span>{{ user.nickname }}</span>
+
+        <form method="post" action="/logout">
+            <button class="secondary-button">
+                Logout
+            </button>
+        </form>
+    </div>
+
+</header>
+
+
+<main class="container">
+
+    <div class="page-header">
+
+        <div>
+            <h1>My Movies</h1>
+
+            <p class="muted">
+                {{ movies|length }} movies
+            </p>
+        </div>
+
+        <form
+            method="post"
+            action="/api/import/movies"
+        >
+            <button type="submit">
+                Import XLSX
+            </button>
+        </form>
+
+    </div>
+
+
+    <div class="toolbar">
+
+        <input
+            id="search"
+            type="search"
+            placeholder="Search movies..."
+        >
+
+        <select id="type-filter">
+            <option value="">All types</option>
+            <option value="Movie">Movies</option>
+            <option value="Series">Series</option>
+        </select>
+
+    </div>
+
+
+    <div class="table-container">
+
+        <table id="movies-table">
+
+            <thead>
+                <tr>
+                    <th data-column="title">
+                        Title ↕
+                    </th>
+
+                    <th data-column="own_rating">
+                        My rating ↕
+                    </th>
+
+                    <th data-column="csfd_rating">
+                        ČSFD ↕
+                    </th>
+
+                    <th data-column="avg_rating">
+                        Average ↕
+                    </th>
+
+                    <th data-column="type">
+                        Type ↕
+                    </th>
+
+                    <th data-column="last_seen">
+                        Last seen ↕
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in movies %}
+
+                <tr
+                    data-title="{{ item.movie.title|lower }}"
+                    data-type="{{ item.movie.type }}"
+                >
+
+                    <td>
+                        <a href="/movies/{{ item.movie.id }}">
+                            {{ item.movie.title }}
+                        </a>
+
+                        {% if item.movie.en_title %}
+                            <div class="secondary-text">
+                                {{ item.movie.en_title }}
+                            </div>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if item.user_movie is not none and item.user_movie.own_rating is not none %}
+                            {{ item.user_movie.own_rating }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if item.movie.csfd_rating is not none %}
+                            {{ item.movie.csfd_rating }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if item.user_movie and item.user_movie.own_rating is not none and item.movie.csfd_rating is not none %}
+                            {{ ((item.movie.csfd_rating + item.user_movie.own_rating) / 2) | round | int }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ item.movie.type or "—" }}
+                    </td>
+
+                    <td>
+                        {% if item.user_movie is not none and item.user_movie.last_seen %}
+                            {{ item.user_movie.last_seen.strftime("%d.%m.%Y") }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+<script src="/static/movies.js"></script>
+
+</body>
+</html>
+

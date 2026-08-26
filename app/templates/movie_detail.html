@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ movie.title }} — Movie Tracker</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="logo">
+        🎬 Movie Tracker
+    </div>
+
+    <div class="user-menu">
+        <span>{{ user.nickname }}</span>
+
+        <form method="post" action="/logout">
+            <button class="secondary-button">
+                Logout
+            </button>
+        </form>
+    </div>
+
+</header>
+
+
+<main class="container">
+
+    <div class="page-header">
+
+        <div>
+            <h1>{{ movie.title }}</h1>
+            <p>Original title: 
+                {% if movie.en_title %}
+                <span class="muted">{{ movie.en_title }}</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <div>
+            <a href="/movies">← Back to list</a>
+        </div>
+
+    </div>
+
+    <section class="card">
+
+        <h2>Details</h2>
+
+        <dl>
+            <dt>Type</dt>
+            <dd>{{ movie.type or "—" }}</dd>
+
+            <dt>ČSFD rating</dt>
+            <dd>
+                {% if movie.csfd_rating is not none %}
+                    {{ movie.csfd_rating }}%
+                {% else %}
+                    —
+                {% endif %}
+            </dd>
+
+            <dt>ČSFD</dt>
+            <dd>
+                {% if movie.csfd_url %}
+                    <a href="{{ movie.csfd_url }}" target="_blank">ČSFD page</a>
+                {% else %}
+                    —
+                {% endif %}
+            </dd>
+
+            <dt>TMDB</dt>
+            <dd>
+                {% if movie.tmdb_id %}
+                    <a href="{{ movie.tmdb_url or ('https://www.themoviedb.org/movie/' ~ movie.tmdb_id) }}" target="_blank">TMDB page</a>
+                {% else %}
+                    —
+                {% endif %}
+            </dd>
+
+            <dt>Genres</dt>
+            <dd>
+                {% if movie.tmdb_genres %}
+                    {{ movie.tmdb_genres | join(', ') }}
+                {% else %}
+                    —
+                {% endif %}
+            </dd>
+
+        </dl>
+
+    </section>
+
+    <section class="card">
+        <h2>Your data</h2>
+
+        <dl>
+            <dt>Your rating</dt>
+            <dd>
+                {% if user_movie and user_movie.own_rating is not none %}
+                    {{ user_movie.own_rating }}%
+                {% else %}
+                    —
+                {% endif %}
+            </dd>
+
+            <dt>Last seen</dt>
+            <dd>
+                {% if user_movie and user_movie.last_seen %}
+                    {{ user_movie.last_seen.strftime("%d.%m.%Y") }}
+                {% else %}
+                    —
+                {% endif %}
+            </dd>
+
+            <dt>Your genres</dt>
+            <dd>
+                {% if user_movie and user_movie.own_genres %}
+                    {{ user_movie.own_genres | join(', ') }}
+                {% else %}
+                    —
+                {% endif %}
+            </dd>
+        </dl>
+    </section>
+
+    {% if movie.tmdb_data and movie.tmdb_data.overview %}
+    <section class="card">
+        <h2>Overview</h2>
+        <p>{{ movie.tmdb_data.overview }}</p>
+    </section>
+    {% endif %}
+
+</main>
+
+</body>
+</html>

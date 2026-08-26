@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Tracker - Login</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+</head>
+
+<body class="login-page">
+
+<div class="login-card">
+    <h1>🎬 Movie Tracker</h1>
+
+    <form method="post" action="/login">
+
+        <label for="nickname">
+            Nickname
+        </label>
+
+        <input
+            id="nickname"
+            name="nickname"
+            type="text"
+            required
+            autocomplete="username"
+        >
+
+        <label for="password">
+            Password
+        </label>
+
+        <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+        >
+
+        {% if error %}
+            <div class="error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <button type="submit">
+            Log in
+        </button>
+
+    </form>
+
+    <div class="register-link">
+        Don't have an account?
+        <a href="/register">Create one</a>
+    </div>
+</div>
+
+</body>
+</html>
